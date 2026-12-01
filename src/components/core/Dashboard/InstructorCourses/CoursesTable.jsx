@@ -28,7 +28,7 @@ export default function CoursesTable({ courses, setCourses }) {
 
   const handleCourseDelete = async (courseId) => {
     setLoading(true)
-    await deleteCourse({ courseId: courseId }, token)
+    await deleteCourse(courseId , token)
     const result = await fetchInstructorCourses(token)
     if (result) {
       setCourses(result)
@@ -119,7 +119,7 @@ export default function CoursesTable({ courses, setCourses }) {
                   <button
                     disabled={loading}
                     onClick={() => {
-                      navigate(`/dashboard/edit-course/${course._id}`)
+                      navigate(`/dashboard/edit-course/${course.id}`)
                     }}
                     title="Edit"
                     className="px-2 transition-all duration-200 hover:scale-110 hover:text-caribbeangreen-300"
@@ -136,7 +136,7 @@ export default function CoursesTable({ courses, setCourses }) {
                         btn1Text: !loading ? "Delete" : "Loading...  ",
                         btn2Text: "Cancel",
                         btn1Handler: !loading
-                          ? () => handleCourseDelete(course._id)
+                          ? () => handleCourseDelete(course.id)
                           : () => {},
                         btn2Handler: !loading
                           ? () => setConfirmationModal(null)

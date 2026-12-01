@@ -6,8 +6,7 @@ import { getPasswordResetToken } from '../services/operations/authAPI';
 
 export const ForgotPassword = () => {
 
-    const {loading} =use
-    Selector((state) => state.auth);
+    const {loading} =useSelector((state) => state.auth);
     const [emailSent, setEmailSent] = useState(false);
     const [email, setEmail] = useState("");
     const dispatch = useDispatch();

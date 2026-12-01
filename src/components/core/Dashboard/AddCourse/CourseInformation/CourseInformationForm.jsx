@@ -50,7 +50,7 @@ export default function CourseInformationForm() {
       setValue("coursePrice", course.price)
       // setValue("courseTags", course.tag)
       setValue("courseBenefits", course.whatYouWillLearn)
-      setValue("courseCategory", course.category)
+      setValue("courseCategoryId", course.categoryId)
       // setValue("courseRequirements", course.instructions)
       setValue("courseImage", course.thumbnail)
     }
@@ -68,7 +68,7 @@ export default function CourseInformationForm() {
       currentValues.coursePrice !== course.price ||
       // currentValues.courseTags.toString() !== course.tag.toString() ||
       currentValues.courseBenefits !== course.whatYouWillLearn ||
-      currentValues.courseCategory._id !== course.category._id ||
+      currentValues.courseCategoryId !== course.categoryId ||
       // currentValues.courseRequirements.toString() !==
       //   course.instructions.toString() ||
       currentValues.courseImage !== course.thumbnail
@@ -81,7 +81,9 @@ export default function CourseInformationForm() {
   //   handle next button click
   const onSubmit = async (data) => {
     // console.log(data)
-
+    console.log("edit form ++++++++++++++++", editCourse)
+    console.log("updated form ++++++++++++++++", isFormUpdated())
+    
     if (editCourse) {
       // const currentValues = getValues()
       // console.log("changes after editing form values:", currentValues)
@@ -91,7 +93,7 @@ export default function CourseInformationForm() {
         const currentValues = getValues()
         const formData = new FormData()
         // console.log(data)
-        formData.append("courseId", course._id)
+        formData.append("id", course.id)
         if (currentValues.courseTitle !== course.courseName) {
           formData.append("courseName", data.courseTitle)
         }
@@ -107,8 +109,8 @@ export default function CourseInformationForm() {
         if (currentValues.courseBenefits !== course.whatYouWillLearn) {
           formData.append("whatYouWillLearn", data.courseBenefits)
         }
-        if (currentValues.courseCategory.id !== course.category.id) {
-          formData.append("category", data.courseCategory)
+        if (currentValues.courseCategoryId !== course.categoryId) {
+          formData.append("categoryId", data.courseCategoryId)
         }
         // if (
         //   currentValues.courseRequirements.toString() !==
@@ -126,7 +128,9 @@ export default function CourseInformationForm() {
         setLoading(true)
         const result = await editCourseDetails(formData, token)
         setLoading(false)
+        console.log("result after editing course details:", result)
         if (result) {
+          console.log("course edited******************", result)
           dispatch(setStep(2))
           dispatch(setCourse(result))
         }
@@ -142,7 +146,7 @@ export default function CourseInformationForm() {
     formData.append("price", data.coursePrice)
     // formData.append("tags", JSON.stringify(data.courseTags))
     formData.append("whatYouWillLearn", data.courseBenefits)
-    formData.append("categoryId", data.courseCategory)
+    formData.append("categoryId", data.courseCategoryId)
     formData.append("status", COURSE_STATUS.DRAFT)
     // formData.append("instructions", JSON.stringify(data.courseRequirements))
     formData.append("thumbnailImage", data.courseImage)
@@ -237,9 +241,9 @@ export default function CourseInformationForm() {
           Course Category <sup className="text-pink-200">*</sup>
         </label>
         <select
-          {...register("courseCategory", { required: true })}
+          {...register("courseCategoryId", { required: true })}
           defaultValue=""
-          id="courseCategory"
+          id="courseCategoryId"
           className="form-style w-full"
         >
           <option value="" disabled>

@@ -59,7 +59,7 @@ export default function CourseBuilderForm() {
       )
     }
     if (result) {
-      // console.log("section result", result)
+      console.log("section result...............", result)
       dispatch(setCourse(result))
       setEditSectionName(null)
       setValue("sectionName", "")
@@ -141,9 +141,9 @@ export default function CourseBuilderForm() {
           )}
         </div>
       </form>
-      {/* {course.courseContent.length > 0 && (
+      {course?.courseContent?.length > 0 && (
         <NestedView handleChangeEditSectionName={handleChangeEditSectionName} />
-      )} */}
+      )}
       {/* Next Prev Button */}
       <div className="flex justify-end gap-x-3">
         <button

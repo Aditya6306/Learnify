@@ -3,7 +3,7 @@ import { BiInfoCircle } from "react-icons/bi"
 import { HiOutlineGlobeAlt } from "react-icons/hi"
 import ReactMarkdown from "react-markdown"
 import { useDispatch, useSelector } from "react-redux"
-import { useNavigate, useParams } from "react-router-dom"
+import { useNavigate, useParams, Link } from "react-router-dom"
 
 import ConfirmationModal from "../components/common/ConfirmationModal"
 import Footer from "../components/common/Footer"
@@ -18,6 +18,12 @@ import GetAvgRating from "../utils/avgRating"
 function CourseDetails() {
   const { user } = useSelector((state) => state.profile)
   const { token } = useSelector((state) => state.auth)
+  
+  useEffect(() => {
+    if(!token){
+      navigate("/login")
+    }
+  }, [])
   const { loading } = useSelector((state) => state.profile)
   const { paymentLoading } = useSelector((state) => state.course)
 
@@ -31,11 +37,17 @@ function CourseDetails() {
   const [response, setResponse] = useState(null)
   const [confirmationModal, setConfirmationModal] = useState(null)
 
+  useEffect(() => {
+    if(!token){
+      navigate("/login")
+    }
+  }, [])
+
   // Fetch course details
   useEffect(() => {
     if (!token) return
 
-    ;(async () => {
+    (async () => {
       try {
         const res = await fetchCourseDetails(courseId, token)
         console.log("course details res:", res)
@@ -83,6 +95,7 @@ function CourseDetails() {
 
   if (loading || !response) {
     return (
+      
       <div className="grid min-h-[calc(100vh-3.5rem)] place-items-center">
         <div className="spinner"></div>
       </div>
@@ -128,6 +141,8 @@ function CourseDetails() {
       </div>
     )
   }
+
+  
 
   return (
     <>

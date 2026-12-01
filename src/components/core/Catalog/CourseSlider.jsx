@@ -1,41 +1,54 @@
-import React from 'react'
 
-import {Swiper, SwiperSlide} from "swiper/react"
-import "swiper/css"
-import "swiper/css/free-mode"
-import "swiper/css/pagination"
-import { Navigation}  from 'swiper'
-import { FreeMode, Pagination, Autoplay } from "swiper/modules";
+import React from "react";
 
-import Course_Card from './Course_Card'
+import { Swiper, SwiperSlide } from "swiper/react";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
 
-const CourseSlider = ({Courses}) => {
+import { Navigation, Pagination } from "swiper/modules";
+
+import Course_Card from "./Course_Card";
+
+const CourseSlider = ({ Courses }) => {
   return (
     <>
-      {Courses?.length ? (
+      {Courses?.length > 0 ? (
         <Swiper
           slidesPerView={1}
           spaceBetween={25}
-          loop={true}
-          modules={[FreeMode, Pagination]}
+          loop={Courses.length > 3}
+          navigation={true}
+          pagination={{
+            clickable: true,
+          }}
+          modules={[Navigation, Pagination]}
           breakpoints={{
+            640: {
+              slidesPerView: 2,
+            },
             1024: {
               slidesPerView: 3,
             },
           }}
-          className="max-h-[30rem]"
+          className="w-full"
         >
-          {Courses?.map((course, i) => (
-            <SwiperSlide key={i}>
-              <Course_Card course={course} Height={"h-[250px]"} />
+          {Courses.map((course) => (
+            <SwiperSlide key={course._id}>
+              <Course_Card
+                course={course}
+                Height="h-[250px]"
+              />
             </SwiperSlide>
           ))}
         </Swiper>
       ) : (
-        <p className="text-xl text-richblack-5">No Course Found</p>
+        <p className="text-xl text-richblack-5">
+          No Course Found
+        </p>
       )}
     </>
-  )
-}
+  );
+};
 
-export default CourseSlider
+export default CourseSlider;

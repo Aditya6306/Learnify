@@ -1,191 +1,205 @@
+
 import React, { useEffect, useRef, useState } from "react"
 import { useDispatch, useSelector } from "react-redux"
-import { useNavigate, useParams, useLocation } from "react-router-dom"
+import { useNavigate, useParams } from "react-router-dom"
 import ReactPlayer from "react-player"
 
 import { markLectureAsComplete } from "../../../services/operations/courseDetailsAPI"
 import { updateCompletedLectures } from "../../../slices/viewCourseSlice"
 import IconBtn from "../../common/IconBtn"
 
+// Supports both MongoDB _id and backend id
+const getId = (item) => String(item?._id ?? item?.id ?? "")
+
+// Supports both subsection property names
+const getSubsections = (section) =>
+  section?.subSection ?? section?.subSections ?? []
+
 const VideoDetails = () => {
+
+//   console.log("STEP 1: VideoDetails rendered");
+
+// console.log("Route params:", {
+//   courseId,
+//   sectionId,
+//   subSectionId,
+// });
   const { courseId, sectionId, subSectionId } = useParams()
+
   const navigate = useNavigate()
-  const location = useLocation()
   const playerRef = useRef(null)
   const dispatch = useDispatch()
 
   const { token } = useSelector((state) => state.auth)
-  const { courseSectionData, courseEntireData, completedLectures } =
-    useSelector((state) => state.viewCourse)
 
-  // ✅ FIXED: null instead of []
+  const {
+    courseSectionData = [],
+    courseEntireData,
+    completedLectures = [],
+  } = useSelector((state) => state.viewCourse)
+
   const [videoData, setVideoData] = useState(null)
   const [previewSource, setPreviewSource] = useState("")
   const [videoEnded, setVideoEnded] = useState(false)
   const [loading, setLoading] = useState(false)
 
+  // Create a flat list of all lectures for previous/next navigation
+  const allLectures = courseSectionData.flatMap((section) =>
+    getSubsections(section).map((subsection) => ({
+      sectionId: getId(section),
+      subSectionId: getId(subsection),
+      subsection,
+    }))
+  )
+
+  const currentLectureIndex = allLectures.findIndex(
+    (lecture) =>
+      lecture.sectionId === String(sectionId) &&
+      lecture.subSectionId === String(subSectionId)
+  )
+
+  const isFirstVideo = currentLectureIndex === 0
+  const isLastVideo =
+    currentLectureIndex !== -1 &&
+    currentLectureIndex === allLectures.length - 1
+
+  // Find selected video whenever route or Redux data changes
   useEffect(() => {
-    ;(async () => {
-      if (!courseSectionData.length) return
+    if (!courseSectionData.length) return
 
-      if (!courseId || !sectionId || !subSectionId) {
-        navigate(`/dashboard/enrolled-courses`)
-        return
-      }
+    if (!courseId || !sectionId || !subSectionId) {
+      navigate("/dashboard/enrolled-courses")
+      return
+    }
 
-      const filteredData = courseSectionData.filter(
-        (course) => course._id === sectionId
-      )
-
-      const filteredVideoData = filteredData?.[0]?.subSection.filter(
-        (data) => data._id === subSectionId
-      )
-
-      setVideoData(filteredVideoData?.[0] || null)
-      setPreviewSource(courseEntireData?.thumbnail)
-      setVideoEnded(false)
-    })()
-  }, [courseSectionData, courseEntireData, location.pathname])
-
-  const isFirstVideo = () => {
-    const currentSectionIndx = courseSectionData.findIndex(
-      (data) => data._id === sectionId
+    const selectedSection = courseSectionData.find(
+      (section) => getId(section) === String(sectionId)
     )
 
-    const currentSubSectionIndx =
-      courseSectionData[currentSectionIndx].subSection.findIndex(
-        (data) => data._id === subSectionId
-      )
+    if (!selectedSection) {
+      console.error("Section not found:", sectionId)
+      console.log("Available sections:", courseSectionData)
+      setVideoData(null)
+      return
+    }
 
-    return currentSectionIndx === 0 && currentSubSectionIndx === 0
-  }
-
-  const isLastVideo = () => {
-    const currentSectionIndx = courseSectionData.findIndex(
-      (data) => data._id === sectionId
+    const selectedSubsection = getSubsections(selectedSection).find(
+      (subsection) => getId(subsection) === String(subSectionId)
     )
 
-    const noOfSubsections =
-      courseSectionData[currentSectionIndx].subSection.length
+    if (!selectedSubsection) {
+      console.error("Subsection not found:", subSectionId)
+      console.log("Available subsections:", getSubsections(selectedSection))
+      setVideoData(null)
+      return
+    }
 
-    const currentSubSectionIndx =
-      courseSectionData[currentSectionIndx].subSection.findIndex(
-        (data) => data._id === subSectionId
-      )
+    console.log("Selected section:", selectedSection)
+    console.log("Selected subsection:", selectedSubsection)
+    console.log("Selected video URL:", selectedSubsection.videoUrl)
 
-    return (
-      currentSectionIndx === courseSectionData.length - 1 &&
-      currentSubSectionIndx === noOfSubsections - 1
-    )
-  }
+    setVideoData(selectedSubsection)
+    setPreviewSource(courseEntireData?.thumbnail || "")
+    setVideoEnded(false)
 
+  }, [
+    courseSectionData,
+    courseEntireData,
+    courseId,
+    sectionId,
+    subSectionId,
+    navigate,
+  ])
+
+  // Navigate to next lecture
   const goToNextVideo = () => {
-    const currentSectionIndx = courseSectionData.findIndex(
-      (data) => data._id === sectionId
-    )
-
-    const noOfSubsections =
-      courseSectionData[currentSectionIndx].subSection.length
-
-    const currentSubSectionIndx =
-      courseSectionData[currentSectionIndx].subSection.findIndex(
-        (data) => data._id === subSectionId
-      )
-
-    if (currentSubSectionIndx !== noOfSubsections - 1) {
-      const nextSubSectionId =
-        courseSectionData[currentSectionIndx].subSection[
-          currentSubSectionIndx + 1
-        ]._id
-
-      navigate(
-        `/view-course/${courseId}/section/${sectionId}/sub-section/${nextSubSectionId}`
-      )
-    } else {
-      const nextSectionId =
-        courseSectionData[currentSectionIndx + 1]._id
-
-      const nextSubSectionId =
-        courseSectionData[currentSectionIndx + 1].subSection[0]._id
-
-      navigate(
-        `/view-course/${courseId}/section/${nextSectionId}/sub-section/${nextSubSectionId}`
-      )
+    if (
+      currentLectureIndex === -1 ||
+      currentLectureIndex >= allLectures.length - 1
+    ) {
+      return
     }
+
+    const nextLecture = allLectures[currentLectureIndex + 1]
+
+    navigate(
+      `/view-course/${courseId}/section/${nextLecture.sectionId}/sub-section/${nextLecture.subSectionId}`
+    )
   }
 
+  // Navigate to previous lecture
   const goToPrevVideo = () => {
-    const currentSectionIndx = courseSectionData.findIndex(
-      (data) => data._id === sectionId
+    if (currentLectureIndex <= 0) return
+
+    const previousLecture = allLectures[currentLectureIndex - 1]
+
+    navigate(
+      `/view-course/${courseId}/section/${previousLecture.sectionId}/sub-section/${previousLecture.subSectionId}`
     )
-
-    const currentSubSectionIndx =
-      courseSectionData[currentSectionIndx].subSection.findIndex(
-        (data) => data._id === subSectionId
-      )
-
-    if (currentSubSectionIndx !== 0) {
-      const prevSubSectionId =
-        courseSectionData[currentSectionIndx].subSection[
-          currentSubSectionIndx - 1
-        ]._id
-
-      navigate(
-        `/view-course/${courseId}/section/${sectionId}/sub-section/${prevSubSectionId}`
-      )
-    } else {
-      const prevSectionId =
-        courseSectionData[currentSectionIndx - 1]._id
-
-      const prevSubSectionLength =
-        courseSectionData[currentSectionIndx - 1].subSection.length
-
-      const prevSubSectionId =
-        courseSectionData[currentSectionIndx - 1].subSection[
-          prevSubSectionLength - 1
-        ]._id
-
-      navigate(
-        `/view-course/${courseId}/section/${prevSectionId}/sub-section/${prevSubSectionId}`
-      )
-    }
   }
 
+  // Mark current lecture as completed
   const handleLectureCompletion = async () => {
-    setLoading(true)
+    if (loading || !subSectionId) return
 
-    const res = await markLectureAsComplete(
-      { courseId: courseId, subsectionId: subSectionId },
-      token
-    )
+    try {
+      setLoading(true)
 
-    if (res) {
-      dispatch(updateCompletedLectures(subSectionId))
+      const res = await markLectureAsComplete(
+        {
+          courseId: courseId,
+          subsectionId: subSectionId,
+        },
+        token
+      )
+
+      if (res) {
+        const alreadyCompleted = completedLectures.some(
+          (id) => String(id) === String(subSectionId)
+        )
+
+        if (!alreadyCompleted) {
+          dispatch(updateCompletedLectures(subSectionId))
+        }
+      }
+    } catch (error) {
+      console.error("Error marking lecture as completed:", error)
+    } finally {
+      setLoading(false)
     }
-
-    setLoading(false)
   }
+
+  const isCompleted = completedLectures.some(
+    (id) => String(id) === String(subSectionId)
+  )
 
   return (
     <div className="flex flex-col gap-5 text-white">
-      {!videoData?.videoUrl ? (
+
+      {/* Video Player */}
+      {!videoData ? (
+        <div className="flex min-h-[300px] items-center justify-center">
+          <p>Loading lecture details...</p>
+        </div>
+      ) : !videoData.videoUrl ? (
         <img
           src={previewSource}
-          alt="Preview"
-          className="h-full w-full rounded-md object-cover"
+          alt="Course Preview"
+          className="w-full rounded-md object-cover"
         />
       ) : (
-        <div className="relative">
+        <div className="relative aspect-video w-full overflow-hidden rounded-md bg-black">
+
           <ReactPlayer
-            url={videoData.videoUrl}
+            src={videoData.videoUrl}
             controls
             width="100%"
-            height="auto"
+            height="100%"
             onEnded={() => setVideoEnded(true)}
             ref={playerRef}
           />
 
-          {/* Overlay when video ends */}
+          {/* Overlay displayed after video ends */}
           {videoEnded && (
             <div
               style={{
@@ -194,11 +208,14 @@ const VideoDetails = () => {
               }}
               className="absolute inset-0 z-[100] flex flex-col items-center justify-center gap-4"
             >
-              {!completedLectures.includes(subSectionId) && (
+
+              {!isCompleted && (
                 <IconBtn
                   disabled={loading}
                   onClick={handleLectureCompletion}
-                  text={!loading ? "Mark As Completed" : "Loading..."}
+                  text={
+                    loading ? "Loading..." : "Mark As Completed"
+                  }
                 />
               )}
 
@@ -212,28 +229,41 @@ const VideoDetails = () => {
               />
 
               <div className="flex gap-4">
-                {!isFirstVideo() && (
-                  <button onClick={goToPrevVideo} className="blackButton">
+
+                {!isFirstVideo && (
+                  <button
+                    onClick={goToPrevVideo}
+                    className="blackButton"
+                  >
                     Prev
                   </button>
                 )}
-                {!isLastVideo() && (
-                  <button onClick={goToNextVideo} className="blackButton">
+
+                {!isLastVideo && (
+                  <button
+                    onClick={goToNextVideo}
+                    className="blackButton"
+                  >
                     Next
                   </button>
                 )}
+
               </div>
             </div>
           )}
         </div>
       )}
 
+      {/* Lecture Title */}
       <h1 className="mt-4 text-3xl font-semibold">
         {videoData?.title}
       </h1>
+
+      {/* Lecture Description */}
       <p className="pt-2 pb-6">
         {videoData?.description}
       </p>
+
     </div>
   )
 }

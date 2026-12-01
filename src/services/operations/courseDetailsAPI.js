@@ -119,7 +119,7 @@ export const editCourseDetails = async (data, token) => {
       throw new Error("Could Not Update Course Details")
     }
     toast.success("Course Details Updated Successfully")
-    result = response?.data?.data
+    result = response?.data
   } catch (error) {
     console.log("EDIT COURSE API ERROR............", error)
     toast.error(error.message)
@@ -141,7 +141,7 @@ export const createSection = async (data, token) => {
       throw new Error("Could Not Create Section")
     }
     toast.success("Course Section Created")
-    result = response?.data?.updatedCourse
+    result = response?.data
   } catch (error) {
     console.log("CREATE SECTION API ERROR............", error)
     toast.error(error.message)
@@ -159,7 +159,7 @@ export const createSubSection = async (data, token) => {
       Authorization: `Bearer ${token}`,
     })
     console.log("CREATE SUB-SECTION API RESPONSE............", response)
-    if (!response?.data?.success) {
+    if (!response?.status === 201) {
       throw new Error("Could Not Add Lecture")
     }
     toast.success("Lecture Added")
@@ -286,14 +286,14 @@ export const fetchInstructorCourses = async (token) => {
 }
 
 // delete a course
-export const deleteCourse = async (data, token) => {
+export const deleteCourse = async (id, token) => {
   const toastId = toast.loading("Loading...")
   try {
-    const response = await apiConnector("DELETE", DELETE_COURSE_API, data, {
+    const response = await apiConnector("DELETE", DELETE_COURSE_API, { id }, {
       Authorization: `Bearer ${token}`,
     })
     console.log("DELETE COURSE API RESPONSE............", response)
-    if (!response?.data?.success) {
+    if (response?.status !== 200) {
       throw new Error("Could Not Delete Course")
     }
     toast.success("Course Deleted")

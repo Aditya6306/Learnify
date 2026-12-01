@@ -10,6 +10,8 @@ import { TimelineSection } from '../components/core/HomePage/TimelineSection';
 import { LearningLanguageSection } from '../components/core/HomePage/LearningLanguageSection';
 import { InstructionSection } from '../components/core/HomePage/InstructionSection';
 import { ExploreMore } from '../components/core/HomePage/ExploreMore';
+import Footer from '../components/common/Footer';
+import ReviewSlider from '../components/common/ReviewSlider';
 
 export const Home = () => {
   return (
@@ -177,10 +179,12 @@ export const Home = () => {
                 <InstructionSection></InstructionSection>
 
                 <h2 className="text-center text-4xl font-semibold mt-10">Reviews from other learners</h2>
+                <ReviewSlider />
         </div>
 
 
         {/* section 4 */}
+        <Footer />
     </div>
   )
 }

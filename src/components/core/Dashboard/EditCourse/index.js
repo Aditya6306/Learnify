@@ -17,9 +17,9 @@ export default function EditCourse() {
   const { token } = useSelector((state) => state.auth)
 
   useEffect(() => {
-    ;(async () => {
+    (async () => {
       setLoading(true)
-      const result = await getFullDetailsOfCourse(courseId, token)
+      const result = await fetchCourseDetails(courseId, token)
       if (result?.courseDetails) {
         dispatch(setEditCourse(true))
         dispatch(setCourse(result?.courseDetails))
