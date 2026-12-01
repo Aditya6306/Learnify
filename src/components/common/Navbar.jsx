@@ -1,68 +1,67 @@
 import React, { useEffect, useState } from 'react'
 import logo from "../../assets/Logo/Logo-Full-Light.png"
-import { Link , useLocation, matchPath } from 'react-router-dom'
-import {NavbarLinks} from "../../data/navbar-links"
+import { Link, useLocation, matchPath } from 'react-router-dom'
+import { NavbarLinks } from "../../data/navbar-links"
 import { BsChevronDown } from "react-icons/bs"
 import { categories } from '../../services/apis'
 import { apiConnector } from '../../services/apiconnector'
 
-import {AiOutlineShoppingCart} from 'react-icons/ai'
-import {AiOutlineMenu} from 'react-icons/ai'
+import { AiOutlineShoppingCart } from 'react-icons/ai'
+import { AiOutlineMenu } from 'react-icons/ai'
 import { ProfileDropdown } from '../core/ProfileDropdown'
-import {useSelector} from 'react-redux'
+import { useSelector } from 'react-redux'
 import { ACCOUNT_TYPE } from '../../utils/constants'
 
 export const Navbar = () => {
 
-    const {token} = useSelector((state) => state.auth);
-    const {user} = useSelector((state) => state.profile);
-    const {totalItems} = useSelector((state) => state.cart);
-    
+  const { token } = useSelector((state) => state.auth);
+  const { user } = useSelector((state) => state.profile);
+  const { totalItems } = useSelector((state) => state.cart);
 
-    const [loading,setLoading] = useState(false);
 
-    const location = useLocation();
-    const matchRoute = (route) => {
-        return matchPath({path:route}, location.pathname)
+  const [loading, setLoading] = useState(false);
+
+  const location = useLocation();
+  const matchRoute = (route) => {
+    return matchPath({ path: route }, location.pathname)
+  }
+  const [subLinks, setSubLinks] = useState([]);
+
+  // console.log("printing from navbar....", user)
+  // console.log("printing token from navbar....", localStorage.getItem("token"))
+  // console.log("printing user from navbar....", localStorage.getItem("user"))
+
+  const fetchSublinks = async () => {
+    console.log("inside fetch sublinks.....................................");
+    console.log(categories.CATEGORIES_API);
+
+    setLoading(true);
+    try {
+      const res = await apiConnector("GET", categories.CATEGORIES_API);
+      console.log("printing SubLinks", res);
+      setSubLinks(res?.data);
+      // console.log("printing sublinks after setting state", subLinks);
     }
-    const [subLinks,setSubLinks] = useState([]);
-
-    // console.log("printing from navbar....", user)
-    // console.log("printing token from navbar....", localStorage.getItem("token"))
-    // console.log("printing user from navbar....", localStorage.getItem("user"))
-    
-    const fetchSublinks = async() => {
-           console.log("inside fetch sublinks.....................................");
-           console.log(categories.CATEGORIES_API);
-
-            setLoading(true);
-            try{
-                const res = await apiConnector("GET",categories.CATEGORIES_API);
-                console.log("printing SubLinks", res);
-                setSubLinks(res?.data);
-                // console.log("printing sublinks after setting state", subLinks);
-            }
-            catch(err){
-                console.log("could not fetch Categories.", err)
-            }
-            setLoading(false);
-        
-
+    catch (err) {
+      console.log("could not fetch Categories.", err)
     }
+    setLoading(false);
 
-    useEffect(() => {
-        console.log("Updated subLinks:", subLinks);
-    }, [subLinks]);
 
-    useEffect(()=>{
-        fetchSublinks();
-    },[])
+  }
+
+  useEffect(() => {
+    console.log("Updated subLinks:", subLinks);
+  }, [subLinks]);
+
+  useEffect(() => {
+    fetchSublinks();
+  }, [])
 
   return (
     <div
-      className={`flex h-14 items-center justify-center border-b-[1px] border-b-richblack-700 ${
-        location.pathname !== "/" ? "bg-richblack-800" : ""
-      } transition-all duration-200`}
+      className={`flex h-14 items-center justify-center border-b-[1px] border-b-richblack-700 ${location.pathname !== "/" ? "bg-richblack-800" : ""
+        } transition-all duration-200`}
     >
       <div className="flex w-11/12 max-w-maxContent items-center justify-between">
         {/* Logo */}
@@ -77,11 +76,10 @@ export const Navbar = () => {
                 {link.title === "Catalog" ? (
                   <>
                     <div
-                      className={`group relative flex cursor-pointer items-center gap-1 ${
-                        matchRoute("/catalog/:catalogName")
+                      className={`group relative flex cursor-pointer items-center gap-1 ${matchRoute("/catalog/:catalogName")
                           ? "text-yellow-25"
                           : "text-richblack-25"
-                      }`}
+                        }`}
                     >
                       <p>{link.title}</p>
                       <BsChevronDown />
@@ -89,27 +87,23 @@ export const Navbar = () => {
                         <div className="absolute left-[50%] top-0 -z-10 h-6 w-6 translate-x-[80%] translate-y-[-40%] rotate-45 select-none rounded bg-richblack-5"></div>
                         {loading ? (
                           <p className="text-center">Loading...</p>
-                        ) : subLinks.length ? (
+                        ) : subLinks.length > 0 ? (
                           <>
-                            {subLinks
-                              ?.filter(
-                                (subLink) => subLink?.courses?.length > 0
-                              )
-                              ?.map((subLink, i) => (
-                                <Link
-                                  to={`/catalog/${subLink.categoryName
-                                    .split(" ")
-                                    .join("-")
-                                    .toLowerCase()}`}
-                                  className="rounded-lg bg-transparent py-4 pl-4 hover:bg-richblack-50"
-                                  key={i}
-                                >
-                                  <p>{subLink.categoryName}</p>
-                                </Link>
-                              ))}
+                            {subLinks.map((subLink) => (
+                              <Link
+                                to={`/catalog/${subLink.categoryName
+                                  .split(" ")
+                                  .join("-")
+                                  .toLowerCase()}`}
+                                className="rounded-lg bg-transparent py-4 pl-4 hover:bg-richblack-50"
+                                key={subLink.categoryId}
+                              >
+                                <p>{subLink.categoryName}</p>
+                              </Link>
+                            ))}
                           </>
                         ) : (
-                          <p className="text-center">No Courses Found</p>
+                          <p className="text-center">No Categories Found</p>
                         )}
                       </div>
                     </div>
@@ -117,11 +111,10 @@ export const Navbar = () => {
                 ) : (
                   <Link to={link?.path}>
                     <p
-                      className={`${
-                        matchRoute(link?.path)
+                      className={`${matchRoute(link?.path)
                           ? "text-yellow-25"
                           : "text-richblack-25"
-                      }`}
+                        }`}
                     >
                       {link.title}
                     </p>

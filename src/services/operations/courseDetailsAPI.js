@@ -84,48 +84,64 @@ export const fetchCourseCategories = async () => {
 
 // add the course details
 export const addCourseDetails = async (data, token) => {
-  let result = null
-  const toastId = toast.loading("Loading...")
+
+  const toastId = toast.loading("Creating course...")
+
   try {
-    const response = await apiConnector("POST", CREATE_COURSE_API, data, {
-      "Content-Type": "multipart/form-data",
-      Authorization: `Bearer ${token}`,
-    })
-    console.log("CREATE COURSE API RESPONSE............", response)
-    if (response?.status !== 201) {
-      throw new Error("Could Not Add Course Details")
+
+    const response = await apiConnector(
+      "POST",
+      CREATE_COURSE_API,
+      data,
+      {
+        Authorization: `Bearer ${token}`,
+      }
+    )
+
+    if (response.status !== 201) {
+      throw new Error("Could not create course")
     }
-    toast.success("Course Details Added Successfully")
-    result = response?.data
-  } catch (error) {
-    console.log("CREATE COURSE API ERROR............", error)
-    toast.error(error.message)
+
+    toast.success("Course created successfully")
+
+    return response.data
+
+  } finally {
+
+    toast.dismiss(toastId)
+
   }
-  toast.dismiss(toastId)
-  return result
 }
 
 // edit the course details
 export const editCourseDetails = async (data, token) => {
-  let result = null
-  const toastId = toast.loading("Loading...")
+
+  const toastId = toast.loading("Updating course...")
+
   try {
-    const response = await apiConnector("PUT", EDIT_COURSE_API, data, {
-      
-      Authorization: `Bearer ${token}`,
-    })
-    console.log("EDIT COURSE API RESPONSE............", response)
-    if (!response?.status === 200) {
-      throw new Error("Could Not Update Course Details")
+
+    const response = await apiConnector(
+      "PUT",
+      EDIT_COURSE_API,
+      data,
+      {
+        Authorization: `Bearer ${token}`,
+      }
+    )
+
+    if (response.status !== 200) {
+      throw new Error("Could not update course")
     }
-    toast.success("Course Details Updated Successfully")
-    result = response?.data
-  } catch (error) {
-    console.log("EDIT COURSE API ERROR............", error)
-    toast.error(error.message)
+
+    toast.success("Course updated successfully")
+
+    return response.data
+
+  } finally {
+
+    toast.dismiss(toastId)
+
   }
-  toast.dismiss(toastId)
-  return result
 }
 
 // create a section
@@ -261,7 +277,7 @@ export const deleteSubSection = async (data, token) => {
 
 // fetching all courses under a specific instructor
 export const fetchInstructorCourses = async (token) => {
-  let result =[]
+  let result = []
   const toastId = toast.loading("Loading...")
   try {
     const response = await apiConnector(
