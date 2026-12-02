@@ -32,11 +32,11 @@ export const courseEndpoints = {
   CREATE_COURSE_API: BASE_URL + "/course/createCourse",
   CREATE_SECTION_API: BASE_URL + "/course/section/addSection",
   CREATE_SUBSECTION_API: BASE_URL + "/course/subsection/addSubSection",
-  UPDATE_SECTION_API: BASE_URL + "/course/section/updateSection",
-  UPDATE_SUBSECTION_API: BASE_URL + "/course/subsection/updateSubSection",
+  UPDATE_SECTION_API: BASE_URL + "/course/section",
+  UPDATE_SUBSECTION_API: BASE_URL + "/course/subsection",
   GET_ALL_INSTRUCTOR_COURSES_API: BASE_URL + "/course/getInstructorCourses",
-  DELETE_SECTION_API: BASE_URL + "/course/section/deleteSection",
-  DELETE_SUBSECTION_API: BASE_URL + "/course/subsection/deleteSubSection",
+  DELETE_SECTION_API: BASE_URL + "/course/section",
+  DELETE_SUBSECTION_API: BASE_URL + "/course/subsection",
   DELETE_COURSE_API: BASE_URL + "/course/deleteCourse",
   GET_FULL_COURSE_DETAILS_AUTHENTICATED:
     BASE_URL + "/course/getFullCourseDetails",
@@ -65,8 +65,15 @@ export const contactusEndpoint = {
 
 // SETTINGS PAGE API
 export const settingsEndpoints = {
-  UPDATE_DISPLAY_PICTURE_API: BASE_URL + "/profile/updateDisplayPicture",
-  UPDATE_PROFILE_API: BASE_URL + "/profile/updateProfile",
-  CHANGE_PASSWORD_API: BASE_URL + "/auth/changepassword",
-  DELETE_PROFILE_API: BASE_URL + "/profile/deleteProfile",
+  UPDATE_DISPLAY_PICTURE_API:
+    BASE_URL + "/profile/updateDisplayPicture",
+
+  UPDATE_PROFILE_API:
+    BASE_URL + "/profile/updateProfile",
+
+  CHANGE_PASSWORD_API:
+    BASE_URL + "/auth/changePassword",
+
+  DELETE_PROFILE_API:
+    BASE_URL + "/profile/deleteProfile",
 }

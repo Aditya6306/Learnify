@@ -1,3 +1,4 @@
+
 import { toast } from "react-hot-toast"
 
 import { setUser } from "../../slices/profileSlice"
@@ -12,101 +13,190 @@ const {
   DELETE_PROFILE_API,
 } = settingsEndpoints
 
+
+// =============================================
+// UPDATE USER STATE AND LOCAL STORAGE
+// =============================================
+
+function saveUpdatedUser(dispatch, user) {
+
+  const updatedUser = {
+    ...user,
+    image:
+      user.image ||
+      `https://api.dicebear.com/5.x/initials/svg?seed=${encodeURIComponent(
+        `${user.firstName} ${user.lastName}`
+      )}`,
+  }
+
+  dispatch(setUser(updatedUser))
+
+  localStorage.setItem(
+    "user",
+    JSON.stringify(updatedUser)
+  )
+
+  return updatedUser
+}
+
+
+// =============================================
+// UPDATE PROFILE PICTURE
+// =============================================
+
 export function updateDisplayPicture(token, formData) {
+
   return async (dispatch) => {
-    const toastId = toast.loading("Loading...")
+
+    const toastId = toast.loading("Uploading image...")
+
     try {
+
       const response = await apiConnector(
         "PUT",
         UPDATE_DISPLAY_PICTURE_API,
         formData,
         {
-          "Content-Type": "multipart/form-data",
           Authorization: `Bearer ${token}`,
         }
       )
-      console.log(
-        "UPDATE_DISPLAY_PICTURE_API API RESPONSE............",
-        response
+
+      if (response.status !== 200) {
+        throw new Error("Could not update profile picture")
+      }
+
+      const updatedUser = saveUpdatedUser(
+        dispatch,
+        response.data
       )
 
-      if (!response.data.success) {
-        throw new Error(response.data.message)
-      }
-      toast.success("Display Picture Updated Successfully")
-      dispatch(setUser(response.data.data))
-    } catch (error) {
-      console.log("UPDATE_DISPLAY_PICTURE_API API ERROR............", error)
-      toast.error("Could Not Update Display Picture")
+      toast.success("Profile picture updated successfully")
+
+      return updatedUser
+
+    } finally {
+
+      toast.dismiss(toastId)
     }
-    toast.dismiss(toastId)
   }
 }
 
-export function updateProfile(token, formData) {
+
+// =============================================
+// UPDATE PROFILE INFORMATION
+// =============================================
+
+export function updateProfile(token, data) {
+
   return async (dispatch) => {
-    const toastId = toast.loading("Loading...")
-    try {
-      const response = await apiConnector("PUT", UPDATE_PROFILE_API, formData, {
-        Authorization: `Bearer ${token}`,
-      })
-      console.log("UPDATE_PROFILE_API API RESPONSE............", response)
 
-      if (!response.data.success) {
-        throw new Error(response.data.message)
-      }
-      const userImage = response.data.updatedUserDetails.image
-        ? response.data.updatedUserDetails.image
-        : `https://api.dicebear.com/5.x/initials/svg?seed=${response.data.updatedUserDetails.firstName} ${response.data.updatedUserDetails.lastName}`
-      dispatch(
-        setUser({ ...response.data.updatedUserDetails, image: userImage })
+    const toastId = toast.loading("Updating profile...")
+
+    try {
+
+      const response = await apiConnector(
+        "PUT",
+        UPDATE_PROFILE_API,
+        data,
+        {
+          Authorization: `Bearer ${token}`,
+        }
       )
-      toast.success("Profile Updated Successfully")
-    } catch (error) {
-      console.log("UPDATE_PROFILE_API API ERROR............", error)
-      toast.error("Could Not Update Profile")
+
+      if (response.status !== 200) {
+        throw new Error("Could not update profile")
+      }
+
+      const updatedUser = saveUpdatedUser(
+        dispatch,
+        response.data
+      )
+
+      toast.success("Profile updated successfully")
+
+      return updatedUser
+
+    } finally {
+
+      toast.dismiss(toastId)
     }
+  }
+}
+
+
+// =============================================
+// CHANGE PASSWORD
+// =============================================
+
+export async function changePassword(token, data) {
+
+  const toastId = toast.loading("Changing password...")
+
+  try {
+
+    const response = await apiConnector(
+      "PUT",
+      CHANGE_PASSWORD_API,
+      data,
+      {
+        Authorization: `Bearer ${token}`,
+      }
+    )
+
+    if (response.status !== 200) {
+      throw new Error("Could not change password")
+    }
+
+    toast.success("Password changed successfully")
+
+    return true
+
+  } finally {
+
     toast.dismiss(toastId)
   }
 }
 
-export async function changePassword(token, formData) {
-  const toastId = toast.loading("Loading...")
-  try {
-    const response = await apiConnector("POST", CHANGE_PASSWORD_API, formData, {
-      Authorization: `Bearer ${token}`,
-    })
-    console.log("CHANGE_PASSWORD_API API RESPONSE............", response)
 
-    if (!response.data.success) {
-      throw new Error(response.data.message)
-    }
-    toast.success("Password Changed Successfully")
-  } catch (error) {
-    console.log("CHANGE_PASSWORD_API API ERROR............", error)
-    toast.error(error.response.data.message)
-  }
-  toast.dismiss(toastId)
-}
+// =============================================
+// DELETE PROFILE - EXISTING IMPLEMENTATION
+// =============================================
 
 export function deleteProfile(token, navigate) {
+
   return async (dispatch) => {
+
     const toastId = toast.loading("Loading...")
+
     try {
-      const response = await apiConnector("DELETE", DELETE_PROFILE_API, null, {
-        Authorization: `Bearer ${token}`,
-      })
-      console.log("DELETE_PROFILE_API API RESPONSE............", response)
+
+      const response = await apiConnector(
+        "DELETE",
+        DELETE_PROFILE_API,
+        null,
+        {
+          Authorization: `Bearer ${token}`,
+        }
+      )
 
       if (!response.data.success) {
         throw new Error(response.data.message)
       }
-      toast.success("Profile Deleted Successfully")
+
+      toast.success("Profile deleted successfully")
+
       dispatch(logout(navigate))
+
     } catch (error) {
-      console.log("DELETE_PROFILE_API API ERROR............", error)
-      toast.error("Could Not Delete Profile")
+
+      toast.error(
+        error?.response?.data?.message ||
+        "Could not delete profile"
+      )
+
+    } finally {
+
+      toast.dismiss(toastId)
     }
-    toast.dismiss(toastId)
   }
 }
