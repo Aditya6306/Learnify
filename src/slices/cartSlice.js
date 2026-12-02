@@ -19,7 +19,9 @@ const cartSlice = createSlice({
   reducers: {
     addToCart: (state, action) => {
       const course = action.payload
-      const index = state.cart.findIndex((item) => item._id === course.id)
+      const index = state.cart.findIndex(
+        (item) => item.id === course.id
+      )
 
       if (index >= 0) {
         // If the course is already in the cart, do not modify the quantity
